@@ -1,0 +1,105 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { SOLAR_SEALS } from '~/data/dreamspell'
+import {
+  calculateMayaDay,
+  isValidDateKey,
+  shiftDate,
+} from '~/utils/dreamspell'
+import type { DateKey } from '~/types/dreamspell'
+
+const date = (value: string): DateKey => value as DateKey
+
+describe('Dreamspell adapter', () => {
+  it('calculates the verified oracle for 2026-08-04', () => {
+    const result = calculateMayaDay(date('2026-08-04'))
+
+    expect(result.kin.number).toBe(238)
+    expect(result.kin.name).toBe('白色自我存在的鏡')
+    expect(result.oracle.guide.kin.seal.name).toBe('白巫師')
+    expect(result.oracle.support.kin.seal.name).toBe('黃星星')
+    expect(result.oracle.challenge.kin.seal.name).toBe('紅龍')
+    expect(result.oracle.hidden.kin.seal.name).toBe('藍夜')
+    expect(result.waveSpell.startKin).toBe(235)
+    expect(result.waveSpell.members[3]).toBe(238)
+  })
+
+  it('wraps from kin 260 to kin 1', () => {
+    expect(calculateMayaDay(date('2010-12-24')).kin.number).toBe(260)
+    expect(calculateMayaDay(date('2010-12-25')).kin.number).toBe(1)
+  })
+
+  it('keeps White Mirror and Blue Storm in the correct order', () => {
+    const mirror = calculateMayaDay(date('2003-01-31'))
+    const storm = calculateMayaDay(date('2003-02-01'))
+
+    expect(mirror.kin.number).toBe(238)
+    expect(mirror.kin.seal.name).toBe('白鏡')
+    expect(mirror.kin.seal.glyphPath).toBe('/glyphs/seal-19.svg')
+    expect(storm.kin.number).toBe(239)
+    expect(storm.kin.seal.name).toBe('藍風暴')
+    expect(storm.kin.seal.glyphPath).toBe('/glyphs/seal-18.svg')
+  })
+
+  it('maps every seal to an SVG with the expected color', () => {
+    const fills = {
+      red: '#ef7b79',
+      white: '#fff',
+      blue: '#a2d5e0',
+      yellow: '#ffea4e',
+    } as const
+
+    for (const seal of SOLAR_SEALS) {
+      const glyph = readFileSync(resolve(process.cwd(), 'public', seal.glyphPath.slice(1)), 'utf8')
+      expect(glyph, seal.name).toContain(`fill:${fills[seal.color]}`)
+    }
+  })
+
+  it('keeps leap day aligned with the library convention', () => {
+    const feb28 = calculateMayaDay(date('2020-02-28'))
+    const feb29 = calculateMayaDay(date('2020-02-29'))
+    const march1 = calculateMayaDay(date('2020-03-01'))
+
+    expect(feb29.kin.number).toBe(feb28.kin.number)
+    expect(feb29.moonDate).toEqual(feb28.moonDate)
+    expect(feb29.specialDay).toBe('leap-day')
+    expect(march1.kin.number).toBe(((feb29.kin.number % 260) + 1))
+  })
+
+  it('marks the day out of time and starts the new year on July 26', () => {
+    const july25 = calculateMayaDay(date('2026-07-25'))
+    const july26 = calculateMayaDay(date('2026-07-26'))
+
+    expect(july25.specialDay).toBe('day-out-of-time')
+    expect(july25.moonDate.label).toBe('時間之外日')
+    expect(july25.moonDate.moon).toBeNull()
+    expect(july26.moonDate.label).toBe('第 1 月 · 第 1 日')
+  })
+
+  it('validates and shifts calendar-only dates', () => {
+    expect(isValidDateKey('2026-08-04')).toBe(true)
+    expect(isValidDateKey('2026-02-29')).toBe(false)
+    expect(isValidDateKey('not-a-date')).toBe(false)
+    expect(shiftDate(date('2026-12-31'), 1)).toBe('2027-01-01')
+    expect(shiftDate(date('2024-02-28'), 1)).toBe('2024-02-29')
+  })
+
+  it('keeps every day in a full cycle within valid ranges', () => {
+    let cursor = date('2025-01-01')
+
+    for (let index = 0; index < 260; index += 1) {
+      const result = calculateMayaDay(cursor)
+
+      expect(result.kin.number).toBeGreaterThanOrEqual(1)
+      expect(result.kin.number).toBeLessThanOrEqual(260)
+      expect(result.kin.seal.number).toBeGreaterThanOrEqual(1)
+      expect(result.kin.seal.number).toBeLessThanOrEqual(20)
+      expect(result.kin.tone.number).toBeGreaterThanOrEqual(1)
+      expect(result.kin.tone.number).toBeLessThanOrEqual(13)
+      expect(result.waveSpell.members).toHaveLength(13)
+
+      cursor = shiftDate(cursor, 1)
+    }
+  })
+})
