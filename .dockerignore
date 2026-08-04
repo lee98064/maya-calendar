@@ -1,0 +1,13 @@
+.git
+.nuxt
+.output
+.cache
+.data
+coverage
+dist
+node_modules
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
