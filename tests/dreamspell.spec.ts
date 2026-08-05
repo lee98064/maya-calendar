@@ -70,10 +70,11 @@ describe('Dreamspell adapter', () => {
 
     expect(mirror.kin.number).toBe(238)
     expect(mirror.kin.seal.name).toBe('白鏡')
-    expect(mirror.kin.seal.glyphPath).toBe('/glyphs/seal-19.svg')
+    expect(mirror.kin.seal.glyphPath).toBe('./glyphs/seal-19.svg')
     expect(storm.kin.number).toBe(239)
     expect(storm.kin.seal.name).toBe('藍風暴')
-    expect(storm.kin.seal.glyphPath).toBe('/glyphs/seal-18.svg')
+    expect(storm.kin.seal.glyphPath).toBe('./glyphs/seal-18.svg')
+    expect(storm.kin.tone.glyphPath).toBe('./tones/tone-05.svg')
   })
 
   it('maps every seal to an SVG with the expected color', () => {
@@ -85,7 +86,8 @@ describe('Dreamspell adapter', () => {
     } as const
 
     for (const seal of SOLAR_SEALS) {
-      const glyph = readFileSync(resolve(process.cwd(), 'public', seal.glyphPath.slice(1)), 'utf8')
+      const relativePath = seal.glyphPath.replace(/^\.\//, '')
+      const glyph = readFileSync(resolve(process.cwd(), 'public', relativePath), 'utf8')
       expect(glyph, seal.name).toContain(`fill:${fills[seal.color]}`)
     }
   })

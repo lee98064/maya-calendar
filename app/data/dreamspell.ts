@@ -1,10 +1,6 @@
 import type { GalacticTone, SealColor, SolarSeal } from '~/types/dreamspell'
 
-const ASSET_BASE_URL = import.meta.env.BASE_URL.endsWith('/')
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`
-
-const assetPath = (path: string): string => `${ASSET_BASE_URL}${path.replace(/^\/+/, '')}`
+const assetPath = (path: string): string => `./${path.replace(/^\/+/, '')}`
 
 const SEAL_GLYPH_FILES = [
   'seal-01.svg',

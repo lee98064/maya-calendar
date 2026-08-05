@@ -17,6 +17,10 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'zh-TW' },
       title: 'Kin 日曆',
       meta: [
+        {
+          name: 'viewport',
+          content: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover',
+        },
         { name: 'description', content: 'Dreamspell 每日五方神諭與 13 月亮日曆' },
         { name: 'theme-color', content: '#F5F7F3' },
         { name: 'color-scheme', content: 'light' },
