@@ -36,20 +36,20 @@ const positionClass = (position: OraclePosition): string[] => [
         <div class="oracle-card__glyph">
           <div class="oracle-card__seal">
             <img
-              class="oracle-card__seal-image"
-              :src="props.day.oracle[role].kin.seal.glyphPath"
-              alt=""
-              width="600"
-              height="600"
-              aria-hidden="true"
-            >
-            <img
               v-if="role === 'destiny'"
               class="oracle-card__tone"
               :src="props.day.oracle[role].kin.tone.glyphPath"
               alt=""
               width="600"
               height="230"
+              aria-hidden="true"
+            >
+            <img
+              class="oracle-card__seal-image"
+              :src="props.day.oracle[role].kin.seal.glyphPath"
+              alt=""
+              width="600"
+              height="600"
               aria-hidden="true"
             >
           </div>
