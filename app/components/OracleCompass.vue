@@ -34,22 +34,25 @@ const positionClass = (position: OraclePosition): string[] => [
         </div>
 
         <div class="oracle-card__glyph">
-          <img
-            :src="props.day.oracle[role].kin.seal.glyphPath"
-            alt=""
-            width="600"
-            height="600"
-            aria-hidden="true"
-          >
-          <img
-            v-if="role === 'destiny'"
-            class="oracle-card__tone"
-            :src="props.day.oracle[role].kin.tone.glyphPath"
-            alt=""
-            width="600"
-            height="230"
-            aria-hidden="true"
-          >
+          <div class="oracle-card__seal">
+            <img
+              class="oracle-card__seal-image"
+              :src="props.day.oracle[role].kin.seal.glyphPath"
+              alt=""
+              width="600"
+              height="600"
+              aria-hidden="true"
+            >
+            <img
+              v-if="role === 'destiny'"
+              class="oracle-card__tone"
+              :src="props.day.oracle[role].kin.tone.glyphPath"
+              alt=""
+              width="600"
+              height="230"
+              aria-hidden="true"
+            >
+          </div>
         </div>
 
         <strong>{{ props.day.oracle[role].kin.seal.name }}</strong>
@@ -57,4 +60,3 @@ const positionClass = (position: OraclePosition): string[] => [
     </section>
   </Transition>
 </template>
-

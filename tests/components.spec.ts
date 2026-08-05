@@ -18,6 +18,8 @@ describe('calendar components', () => {
     expect(wrapper.get('.oracle-card--support').text()).toContain('黃星星')
     expect(wrapper.get('.oracle-card--destiny').text()).toContain('K238')
     expect(wrapper.get('.oracle-card--destiny').text()).toContain('白鏡')
+    expect(wrapper.get('.oracle-card__seal .oracle-card__tone').attributes('src'))
+      .toBe('./tones/tone-04.svg')
     expect(wrapper.get('.oracle-card--challenge').text()).toContain('紅龍')
     expect(wrapper.get('.oracle-card--hidden').text()).toContain('藍夜')
   })

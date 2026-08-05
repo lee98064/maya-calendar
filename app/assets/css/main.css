@@ -281,30 +281,38 @@ input:focus-visible,
   place-items: center;
 }
 
-.oracle-card--destiny .oracle-card__glyph {
-  grid-template-rows: minmax(0, 1fr) 22px;
+.oracle-card__seal {
+  position: relative;
+  display: grid;
+  width: min(100%, 94px);
+  height: min(100%, 94px);
+  place-items: center;
 }
 
-.oracle-card__glyph > img:first-child {
+.oracle-card__seal-image {
   display: block;
-  width: min(100%, 94px);
+  width: 100%;
   height: 100%;
-  max-height: 94px;
   object-fit: contain;
 }
 
-.oracle-card--destiny .oracle-card__glyph > img:first-child {
+.oracle-card--destiny .oracle-card__seal {
   width: min(100%, 116px);
-  max-height: 116px;
+  height: min(100%, 116px);
 }
 
 .oracle-card__tone {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
   display: block;
-  width: min(46%, 62px) !important;
-  height: 22px !important;
-  max-height: 22px !important;
-  border: 0;
-  background: transparent;
+  width: 52%;
+  height: 21%;
+  padding: 1px 3px;
+  transform: translateX(-50%);
+  border: 1px solid rgb(29 36 33 / 18%);
+  border-radius: 3px;
+  background: rgb(255 255 255 / 88%);
   object-fit: contain;
 }
 
@@ -637,12 +645,14 @@ dd {
     font-size: 9px;
   }
 
-  .oracle-card__glyph > img:first-child {
-    max-height: 68px;
+  .oracle-card__seal {
+    width: min(100%, 68px);
+    height: min(100%, 68px);
   }
 
-  .oracle-card--destiny .oracle-card__glyph > img:first-child {
-    max-height: 68px;
+  .oracle-card--destiny .oracle-card__seal {
+    width: min(100%, 82px);
+    height: min(100%, 82px);
   }
 
   .oracle-card > strong,
@@ -652,13 +662,9 @@ dd {
   }
 
   .oracle-card__tone {
-    width: min(48%, 48px) !important;
-    height: 14px !important;
-    max-height: 14px !important;
-  }
-
-  .oracle-card--destiny .oracle-card__glyph {
-    grid-template-rows: minmax(0, 1fr) 14px;
+    width: 54%;
+    height: 22%;
+    padding-inline: 2px;
   }
 
   .kin-summary__heading {
