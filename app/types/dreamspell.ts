@@ -59,9 +59,10 @@ export interface MayaDay {
   date: DateKey
   kin: KinSummary
   oracle: Readonly<Record<OracleRole, OraclePosition>>
+  psiKin: KinSummary | null
+  goddessForce: KinSummary
   waveSpell: WaveSpell
   moonDate: MoonDate
   yearKin: KinSummary
   specialDay: SpecialDay
 }
-

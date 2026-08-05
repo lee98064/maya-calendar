@@ -157,6 +157,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeyboard))
       </dl>
     </section>
 
+    <SynchronicCodes
+      :psi="mayaDay.psiKin"
+      :goddess-force="mayaDay.goddessForce"
+      :wave="mayaDay.waveSpell"
+    />
+
     <WaveSpellTrack :wave="mayaDay.waveSpell" />
 
     <section class="data-section moon-section" aria-labelledby="moon-title">

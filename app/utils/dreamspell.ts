@@ -1,5 +1,6 @@
 import { kin as createKin } from '@oshimishi/dreamspell-math'
 import { getSeal, getTone, ORACLE_LABELS } from '~/data/dreamspell'
+import { PSI_KIN_BY_MOON } from '~/data/psi'
 import type {
   DateKey,
   KinSummary,
@@ -59,6 +60,17 @@ const toKinSummary = (value: LibraryKin): KinSummary => {
     isGalacticPortal: value.isGalacticPortal,
     isMysticColumn: value.isMysticColumn,
   }
+}
+
+const normalizeKin = (value: number): number => ((value - 1) % 260 + 260) % 260 + 1
+
+const getPsiKin = (moonDate: MoonDate): KinSummary | null => {
+  if (moonDate.moon === null || moonDate.day === null) return null
+
+  const kinNumber = PSI_KIN_BY_MOON[moonDate.moon - 1]?.[moonDate.day - 1]
+  if (!kinNumber) return null
+
+  return toKinSummary(createKin(kinNumber))
 }
 
 const makeOraclePosition = (
@@ -176,6 +188,7 @@ export const calculateMayaDay = (dateKey: DateKey): MayaDay => {
   const sourceOracle = sourceKin.getOracle()
   const specialDay = getSpecialDay(year, month, day)
   const moonPlacement = getMoonPlacement(year, month, day)
+  const moonDate = getMoonDate(specialDay, moonPlacement)
   const waveStart = ((sourceKin.number - sourceKin.tone.number + 260) % 260) + 1
 
   const oracle = {
@@ -187,17 +200,23 @@ export const calculateMayaDay = (dateKey: DateKey): MayaDay => {
     hidden: makeOraclePosition('hidden', sourceOracle.occult),
   } satisfies Record<OracleRole, OraclePosition>
 
+  const goddessForceNumber = normalizeKin(
+    Object.values(oracle).reduce((sum, position) => sum + position.kin.number, 0),
+  )
+
   return {
     date: dateKey,
     kin: toKinSummary(sourceKin),
     oracle,
+    psiKin: getPsiKin(moonDate),
+    goddessForce: toKinSummary(createKin(goddessForceNumber)),
     waveSpell: {
       seal: getSeal(sourceKin.waveSpell.number),
       startKin: waveStart,
       currentTone: sourceKin.tone.number,
       members: Array.from({ length: 13 }, (_, index) => ((waveStart + index - 1) % 260) + 1),
     },
-    moonDate: getMoonDate(specialDay, moonPlacement),
+    moonDate,
     yearKin: toKinSummary(moonPlacement.yearKin),
     specialDay,
   }

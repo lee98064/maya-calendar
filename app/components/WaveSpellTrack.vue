@@ -10,7 +10,7 @@ const props = defineProps<{
   <section class="data-section" aria-labelledby="wavespell-title">
     <div class="section-heading">
       <div>
-        <p class="data-label">13 日旅程</p>
+        <p class="data-label">生命波符 · 13 日旅程</p>
         <h2 id="wavespell-title">{{ props.wave.seal.name }}波符</h2>
       </div>
       <p class="section-value">
@@ -31,4 +31,3 @@ const props = defineProps<{
     </ol>
   </section>
 </template>
-

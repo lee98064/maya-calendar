@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import OracleCompass from '~/components/OracleCompass.vue'
+import SynchronicCodes from '~/components/SynchronicCodes.vue'
 import WaveSpellTrack from '~/components/WaveSpellTrack.vue'
 import { calculateMayaDay } from '~/utils/dreamspell'
 import type { DateKey } from '~/types/dreamspell'
@@ -28,6 +29,21 @@ describe('calendar components', () => {
     expect(steps).toHaveLength(13)
     expect(wrapper.get('[aria-current="step"]').text()).toContain('4')
     expect(wrapper.text()).toContain('藍鷹波符')
+    expect(wrapper.text()).toContain('生命波符')
+  })
+
+  it('renders PSI, Goddess Force and life wavespell as compact codes', () => {
+    const wrapper = mount(SynchronicCodes, {
+      props: {
+        psi: mayaDay.psiKin,
+        goddessForce: mayaDay.goddessForce,
+        wave: mayaDay.waveSpell,
+      },
+    })
+
+    expect(wrapper.text()).toContain('PSI')
+    expect(wrapper.text()).toContain('K5')
+    expect(wrapper.text()).toContain('GF · 內在女神')
+    expect(wrapper.text()).toContain('生命波符')
   })
 })
-

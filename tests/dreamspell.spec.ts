@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { SOLAR_SEALS } from '~/data/dreamspell'
+import { PSI_KIN_BY_MOON } from '~/data/psi'
 import {
   calculateMayaDay,
   isValidDateKey,
@@ -28,6 +29,39 @@ describe('Dreamspell adapter', () => {
   it('wraps from kin 260 to kin 1', () => {
     expect(calculateMayaDay(date('2010-12-24')).kin.number).toBe(260)
     expect(calculateMayaDay(date('2010-12-25')).kin.number).toBe(1)
+  })
+
+  it('calculates PSI from the fixed 13 Moon date position', () => {
+    expect(calculateMayaDay(date('2026-07-26')).psiKin?.number).toBe(1)
+    expect(calculateMayaDay(date('2026-07-27')).psiKin?.number).toBe(1)
+    expect(calculateMayaDay(date('2026-07-28')).psiKin?.number).toBe(1)
+    expect(calculateMayaDay(date('2026-07-29')).psiKin?.number).toBe(20)
+    expect(calculateMayaDay(date('2026-07-30')).psiKin?.number).toBe(20)
+    expect(calculateMayaDay(date('2025-08-04')).psiKin?.number).toBe(5)
+    expect(calculateMayaDay(date('2026-08-04')).psiKin?.number).toBe(5)
+  })
+
+  it('contains a complete PSI lookup for all 364 moon dates', () => {
+    expect(PSI_KIN_BY_MOON).toHaveLength(13)
+
+    for (const moon of PSI_KIN_BY_MOON) {
+      expect(moon).toHaveLength(28)
+      for (const kinNumber of moon) {
+        expect(kinNumber).toBeGreaterThanOrEqual(1)
+        expect(kinNumber).toBeLessThanOrEqual(260)
+      }
+    }
+  })
+
+  it('calculates Goddess Force from every oracle position exactly once', () => {
+    const result = calculateMayaDay(date('2018-07-08'))
+    const oracleTotal = Object.values(result.oracle)
+      .reduce((sum, position) => sum + position.kin.number, 0)
+    const expected = ((oracleTotal - 1) % 260) + 1
+
+    expect(result.kin.number).toBe(151)
+    expect(result.goddessForce.number).toBe(25)
+    expect(result.goddessForce.number).toBe(expected)
   })
 
   it('keeps White Mirror and Blue Storm in the correct order', () => {
@@ -74,7 +108,9 @@ describe('Dreamspell adapter', () => {
     expect(july25.specialDay).toBe('day-out-of-time')
     expect(july25.moonDate.label).toBe('時間之外日')
     expect(july25.moonDate.moon).toBeNull()
+    expect(july25.psiKin).toBeNull()
     expect(july26.moonDate.label).toBe('第 1 月 · 第 1 日')
+    expect(july26.psiKin?.number).toBe(1)
   })
 
   it('validates and shifts calendar-only dates', () => {
@@ -98,6 +134,8 @@ describe('Dreamspell adapter', () => {
       expect(result.kin.tone.number).toBeGreaterThanOrEqual(1)
       expect(result.kin.tone.number).toBeLessThanOrEqual(13)
       expect(result.waveSpell.members).toHaveLength(13)
+      expect(result.goddessForce.number).toBeGreaterThanOrEqual(1)
+      expect(result.goddessForce.number).toBeLessThanOrEqual(260)
 
       cursor = shiftDate(cursor, 1)
     }
