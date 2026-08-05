@@ -1,5 +1,10 @@
 import { fileURLToPath } from 'node:url'
 
+const configuredBasePath = process.env.NUXT_APP_BASE_URL
+  ?.replace(/^\/+|\/+$/g, '')
+const baseURL = configuredBasePath ? `/${configuredBasePath}/` : '/'
+const publicAsset = (path: string): string => `${baseURL}${path.replace(/^\/+/, '')}`
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-08-04',
   devtools: { enabled: false },
@@ -7,6 +12,7 @@ export default defineNuxtConfig({
   modules: ['@vite-pwa/nuxt'],
   css: ['~/assets/css/main.css'],
   app: {
+    baseURL,
     head: {
       htmlAttrs: { lang: 'zh-TW' },
       title: 'Kin 日曆',
@@ -18,8 +24,9 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
       ],
       link: [
-        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-        { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon-180x180.png' },
+        { rel: 'manifest', href: publicAsset('manifest.webmanifest') },
+        { rel: 'icon', href: publicAsset('favicon.svg'), type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: publicAsset('icons/apple-touch-icon-180x180.png') },
       ],
     },
   },
@@ -31,25 +38,25 @@ export default defineNuxtConfig({
       short_name: 'Kin',
       description: 'Dreamspell 每日五方神諭與 13 月亮日曆',
       lang: 'zh-TW',
-      start_url: '/',
-      scope: '/',
+      start_url: baseURL,
+      scope: baseURL,
       display: 'standalone',
       orientation: 'portrait-primary',
       background_color: '#F5F7F3',
       theme_color: '#F5F7F3',
       icons: [
         {
-          src: '/icons/pwa-192x192.png',
+          src: publicAsset('icons/pwa-192x192.png'),
           sizes: '192x192',
           type: 'image/png',
         },
         {
-          src: '/icons/pwa-512x512.png',
+          src: publicAsset('icons/pwa-512x512.png'),
           sizes: '512x512',
           type: 'image/png',
         },
         {
-          src: '/icons/pwa-maskable-512x512.png',
+          src: publicAsset('icons/pwa-maskable-512x512.png'),
           sizes: '512x512',
           type: 'image/png',
           purpose: 'maskable',
@@ -58,7 +65,7 @@ export default defineNuxtConfig({
     },
     workbox: {
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-      navigateFallback: '/',
+      navigateFallback: publicAsset('index.html'),
       cleanupOutdatedCaches: true,
     },
     devOptions: {

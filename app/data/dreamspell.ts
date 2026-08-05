@@ -1,5 +1,11 @@
 import type { GalacticTone, SealColor, SolarSeal } from '~/types/dreamspell'
 
+const ASSET_BASE_URL = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`
+
+const assetPath = (path: string): string => `${ASSET_BASE_URL}${path.replace(/^\/+/, '')}`
+
 const SEAL_GLYPH_FILES = [
   'seal-01.svg',
   'seal-02.svg',
@@ -38,7 +44,7 @@ const seal = (
   color,
   colorName,
   keywords,
-  glyphPath: `/glyphs/${SEAL_GLYPH_FILES[number - 1]}`,
+  glyphPath: assetPath(`glyphs/${SEAL_GLYPH_FILES[number - 1]}`),
 })
 
 export const SOLAR_SEALS: readonly SolarSeal[] = [
@@ -76,7 +82,7 @@ const tone = (
   action,
   power,
   essence,
-  glyphPath: `/tones/tone-${String(number).padStart(2, '0')}.svg`,
+  glyphPath: assetPath(`tones/tone-${String(number).padStart(2, '0')}.svg`),
 })
 
 export const GALACTIC_TONES: readonly GalacticTone[] = [
