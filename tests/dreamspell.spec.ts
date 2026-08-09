@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { SOLAR_SEALS } from '~/data/dreamspell'
+import { GALACTIC_TONES, SOLAR_SEALS } from '~/data/dreamspell'
+import {
+  ORACLE_ROLE_DETAILS,
+  SEAL_DETAILS,
+  TONE_DETAILS,
+} from '~/data/interpretations'
 import { PSI_KIN_BY_MOON } from '~/data/psi'
 import {
   calculateMayaDay,
@@ -13,6 +18,64 @@ import type { DateKey } from '~/types/dreamspell'
 const date = (value: string): DateKey => value as DateKey
 
 describe('Dreamspell adapter', () => {
+  it('contains complete and uniquely indexed interpretation data', () => {
+    expect(SOLAR_SEALS).toHaveLength(20)
+    expect(GALACTIC_TONES).toHaveLength(13)
+    expect(SEAL_DETAILS).toHaveLength(20)
+    expect(TONE_DETAILS).toHaveLength(13)
+    expect(Object.keys(ORACLE_ROLE_DETAILS)).toHaveLength(5)
+    expect(new Set(SOLAR_SEALS.map(seal => seal.number)).size).toBe(20)
+    expect(new Set(GALACTIC_TONES.map(tone => tone.number)).size).toBe(13)
+
+    for (const seal of SOLAR_SEALS) {
+      expect([
+        seal.power,
+        seal.action,
+        seal.essence,
+        seal.details.mayanName,
+        seal.details.chakra,
+        seal.details.bodyPart,
+        seal.details.musicalNote,
+        seal.details.clan,
+        seal.details.earthFamily,
+        seal.details.familyRole,
+        seal.details.familyMission,
+        seal.details.overview,
+        seal.details.gift,
+        seal.details.shadow,
+        seal.details.growth,
+        seal.details.reflection,
+      ].every(Boolean)).toBe(true)
+      expect(seal.details.qualities.length).toBeGreaterThan(0)
+    }
+
+    for (const tone of GALACTIC_TONES) {
+      expect([
+        tone.power,
+        tone.action,
+        tone.essence,
+        tone.details.mayanName,
+        tone.details.function,
+        tone.details.bodyJoint,
+        tone.details.overview,
+        tone.details.shadow,
+        tone.details.practice,
+        tone.details.question,
+      ].every(Boolean)).toBe(true)
+      expect(tone.details.qualities.length).toBeGreaterThan(0)
+    }
+
+    for (const details of Object.values(ORACLE_ROLE_DETAILS)) {
+      expect([
+        details.role,
+        details.label,
+        details.function,
+        details.relationship,
+        details.reflection,
+      ].every(Boolean)).toBe(true)
+    }
+  })
+
   it('calculates the verified oracle for 2026-08-04', () => {
     const result = calculateMayaDay(date('2026-08-04'))
 
@@ -24,6 +87,19 @@ describe('Dreamspell adapter', () => {
     expect(result.oracle.hidden.kin.seal.name).toBe('藍夜')
     expect(result.waveSpell.startKin).toBe(235)
     expect(result.waveSpell.members[3]).toBe(238)
+    expect(result.kin.seal.details.mayanName).toBe('Etznab')
+    expect(result.kin.tone.details.mayanName).toBe('Kan')
+    expect(result.oracle.guide.details).toBe(ORACLE_ROLE_DETAILS.guide)
+    expect(result.oracle.support.details).toBe(ORACLE_ROLE_DETAILS.support)
+    expect(result.oracle.destiny.details).toBe(ORACLE_ROLE_DETAILS.destiny)
+    expect(result.oracle.challenge.details).toBe(ORACLE_ROLE_DETAILS.challenge)
+    expect(result.oracle.hidden.details).toBe(ORACLE_ROLE_DETAILS.hidden)
+    expect(result.waveSpell.positions).toHaveLength(13)
+    expect(result.waveSpell.positions.map(position => position.kin.number))
+      .toEqual(result.waveSpell.members)
+    expect(result.waveSpell.positions[3]?.isCurrent).toBe(true)
+    expect(result.waveSpell.positions[3]?.question).toBe('我應採取什麼形式？')
+    expect(result.waveSpell.rootKin.number).toBe(235)
   })
 
   it('wraps from kin 260 to kin 1', () => {
@@ -136,6 +212,10 @@ describe('Dreamspell adapter', () => {
       expect(result.kin.tone.number).toBeGreaterThanOrEqual(1)
       expect(result.kin.tone.number).toBeLessThanOrEqual(13)
       expect(result.waveSpell.members).toHaveLength(13)
+      expect(result.waveSpell.positions).toHaveLength(13)
+      expect(result.waveSpell.positions.filter(position => position.isCurrent)).toHaveLength(1)
+      expect(result.waveSpell.positions[result.waveSpell.currentTone - 1]?.kin.number)
+        .toBe(result.kin.number)
       expect(result.goddessForce.number).toBeGreaterThanOrEqual(1)
       expect(result.goddessForce.number).toBeLessThanOrEqual(260)
 

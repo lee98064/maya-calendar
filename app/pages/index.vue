@@ -7,9 +7,16 @@ import {
   Download,
 } from '@lucide/vue'
 import { PLASMA_NAMES, WEEK_NAMES } from '~/data/dreamspell'
+import type {
+  GalacticTone,
+  KinDetailSelection,
+  KinSummary,
+  SolarSeal,
+} from '~/types/dreamspell'
 
 const { selectedDate, mayaDay, isToday, setDate, moveDate, goToday } = useSelectedDate()
 const { canInstall, install } = useInstallPrompt()
+const detailSelection = ref<KinDetailSelection | null>(null)
 
 const weekName = computed(() => {
   const week = mayaDay.value.moonDate.week
@@ -24,6 +31,38 @@ const plasmaName = computed(() => {
 const handleDateChange = (event: Event): void => {
   const value = (event.target as HTMLInputElement).value
   void setDate(value)
+}
+
+const selectKin = (
+  kin: KinSummary,
+  title = '主 Kin',
+  description?: string,
+): void => {
+  detailSelection.value = {
+    kin,
+    focus: 'kin',
+    context: { title, description },
+  }
+}
+
+const selectSeal = (kin: KinSummary, seal: SolarSeal, title: string): void => {
+  detailSelection.value = {
+    kin: { ...kin, seal },
+    focus: 'seal',
+    context: { title },
+  }
+}
+
+const selectTone = (kin: KinSummary, tone: GalacticTone, title: string): void => {
+  detailSelection.value = {
+    kin: { ...kin, tone },
+    focus: 'tone',
+    context: { title },
+  }
+}
+
+const closeDetail = (): void => {
+  detailSelection.value = null
 }
 
 const handleKeyboard = (event: KeyboardEvent): void => {
@@ -43,6 +82,7 @@ const handleKeyboard = (event: KeyboardEvent): void => {
 
 onMounted(() => window.addEventListener('keydown', handleKeyboard))
 onBeforeUnmount(() => window.removeEventListener('keydown', handleKeyboard))
+watch(selectedDate, closeDetail)
 
 </script>
 
@@ -110,25 +150,38 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeyboard))
       </button>
     </nav>
 
-    <OracleCompass :day="mayaDay" />
+    <OracleCompass :day="mayaDay" @select="detailSelection = $event" />
 
     <section class="kin-summary" aria-labelledby="kin-name">
       <div class="kin-summary__heading">
-        <div class="kin-summary__index">
+        <button
+          class="kin-summary__index detail-trigger"
+          type="button"
+          :aria-label="`查看主 Kin ${mayaDay.kin.name}詳情`"
+          @click="selectKin(mayaDay.kin)"
+        >
           <span>Kin</span>
           <strong>{{ mayaDay.kin.number }}</strong>
-        </div>
+        </button>
 
         <div>
           <div class="kin-summary__title">
-            <img
-              :src="mayaDay.kin.tone.glyphPath"
-              alt=""
-              width="600"
-              height="230"
-              aria-hidden="true"
-            >
-            <h2 id="kin-name">{{ mayaDay.kin.name }}</h2>
+            <h2 id="kin-name">
+              <button
+                class="kin-name-trigger detail-trigger"
+                type="button"
+                @click="selectKin(mayaDay.kin)"
+              >
+                <img
+                  :src="mayaDay.kin.tone.glyphPath"
+                  alt=""
+                  width="600"
+                  height="230"
+                  aria-hidden="true"
+                >
+                <span>{{ mayaDay.kin.name }}</span>
+              </button>
+            </h2>
           </div>
           <p class="keywords">{{ mayaDay.kin.seal.keywords.join(' · ') }}</p>
         </div>
@@ -144,15 +197,39 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeyboard))
       <dl class="kin-facts">
         <div>
           <dt>太陽圖騰</dt>
-          <dd>{{ mayaDay.kin.seal.name }}</dd>
+          <dd>
+            <button
+              class="fact-trigger detail-trigger"
+              type="button"
+              @click="selectSeal(mayaDay.kin, mayaDay.kin.seal, '太陽圖騰')"
+            >
+              {{ mayaDay.kin.seal.name }}
+            </button>
+          </dd>
         </div>
         <div>
           <dt>銀河調性</dt>
-          <dd>{{ mayaDay.kin.tone.number }} · {{ mayaDay.kin.tone.name }}</dd>
+          <dd>
+            <button
+              class="fact-trigger detail-trigger"
+              type="button"
+              @click="selectTone(mayaDay.kin, mayaDay.kin.tone, '銀河調性')"
+            >
+              {{ mayaDay.kin.tone.number }} · {{ mayaDay.kin.tone.name }}
+            </button>
+          </dd>
         </div>
         <div>
           <dt>調性頻率</dt>
-          <dd>{{ mayaDay.kin.tone.power }} · {{ mayaDay.kin.tone.essence }}</dd>
+          <dd>
+            <button
+              class="fact-trigger detail-trigger"
+              type="button"
+              @click="selectTone(mayaDay.kin, mayaDay.kin.tone, '調性頻率')"
+            >
+              {{ mayaDay.kin.tone.power }} · {{ mayaDay.kin.tone.essence }}
+            </button>
+          </dd>
         </div>
       </dl>
     </section>
@@ -161,9 +238,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeyboard))
       :psi="mayaDay.psiKin"
       :goddess-force="mayaDay.goddessForce"
       :wave="mayaDay.waveSpell"
+      @select="detailSelection = $event"
     />
 
-    <WaveSpellTrack :wave="mayaDay.waveSpell" />
+    <WaveSpellTrack :wave="mayaDay.waveSpell" @select="detailSelection = $event" />
 
     <section class="data-section moon-section" aria-labelledby="moon-title">
       <div class="section-heading">
@@ -189,9 +267,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeyboard))
         </div>
         <div>
           <dt>年度 Kin</dt>
-          <dd>K{{ mayaDay.yearKin.number }} · {{ mayaDay.yearKin.name }}</dd>
+          <dd>
+            <button
+              class="fact-trigger detail-trigger"
+              type="button"
+              @click="selectKin(mayaDay.yearKin, '年度 Kin', '當前 13 月亮年所對應的年度主題。')"
+            >
+              K{{ mayaDay.yearKin.number }} · {{ mayaDay.yearKin.name }}
+            </button>
+          </dd>
         </div>
       </dl>
     </section>
+
+    <KinDetailDialog :selection="detailSelection" @close="closeDetail" />
   </main>
 </template>

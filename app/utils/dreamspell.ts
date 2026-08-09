@@ -1,5 +1,6 @@
 import { kin as createKin } from '@oshimishi/dreamspell-math'
 import { getSeal, getTone, ORACLE_LABELS } from '~/data/dreamspell'
+import { ORACLE_ROLE_DETAILS } from '~/data/interpretations'
 import { PSI_KIN_BY_MOON } from '~/data/psi'
 import type {
   DateKey,
@@ -80,6 +81,7 @@ const makeOraclePosition = (
   role,
   label: ORACLE_LABELS[role],
   kin: toKinSummary(value),
+  details: ORACLE_ROLE_DETAILS[role],
 })
 
 const getSpecialDay = (year: number, month: number, day: number): SpecialDay => {
@@ -190,6 +192,20 @@ export const calculateMayaDay = (dateKey: DateKey): MayaDay => {
   const moonPlacement = getMoonPlacement(year, month, day)
   const moonDate = getMoonDate(specialDay, moonPlacement)
   const waveStart = ((sourceKin.number - sourceKin.tone.number + 260) % 260) + 1
+  const waveMembers = Array.from(
+    { length: 13 },
+    (_, index) => ((waveStart + index - 1) % 260) + 1,
+  )
+  const wavePositions = waveMembers.map((kinNumber, index) => {
+    const kin = toKinSummary(createKin(kinNumber))
+
+    return {
+      number: index + 1,
+      kin,
+      question: kin.tone.details.question,
+      isCurrent: index + 1 === sourceKin.tone.number,
+    }
+  })
 
   const oracle = {
     guide: makeOraclePosition('guide', sourceOracle.driver),
@@ -214,7 +230,9 @@ export const calculateMayaDay = (dateKey: DateKey): MayaDay => {
       seal: getSeal(sourceKin.waveSpell.number),
       startKin: waveStart,
       currentTone: sourceKin.tone.number,
-      members: Array.from({ length: 13 }, (_, index) => ((waveStart + index - 1) % 260) + 1),
+      members: waveMembers,
+      rootKin: toKinSummary(createKin(waveStart)),
+      positions: wavePositions,
     },
     moonDate,
     yearKin: toKinSummary(moonPlacement.yearKin),
