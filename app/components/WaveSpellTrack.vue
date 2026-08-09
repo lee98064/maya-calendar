@@ -46,7 +46,23 @@ const selectPosition = (position: WaveSpellPosition): void => {
           :aria-current="position.isCurrent ? 'step' : undefined"
           @click="selectPosition(position)"
         >
-          <span>{{ position.number }}</span>
+          <span class="wavespell-track__glyphs" aria-hidden="true">
+            <img
+              class="wavespell-track__tone"
+              :src="position.kin.tone.glyphPath"
+              alt=""
+              width="600"
+              height="230"
+            >
+            <img
+              class="wavespell-track__seal"
+              :src="position.kin.seal.glyphPath"
+              alt=""
+              width="600"
+              height="600"
+            >
+          </span>
+          <b>{{ position.number }}</b>
           <small>K{{ position.kin.number }}</small>
         </button>
       </li>

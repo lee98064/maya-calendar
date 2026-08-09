@@ -13,10 +13,12 @@ import type {
   KinSummary,
   SolarSeal,
 } from '~/types/dreamspell'
+import type { AppView } from '~/types/tools'
 
 const { selectedDate, mayaDay, isToday, setDate, moveDate, goToday } = useSelectedDate()
 const { canInstall, install } = useInstallPrompt()
 const detailSelection = ref<KinDetailSelection | null>(null)
+const activeView = ref<AppView>('today')
 
 const weekName = computed(() => {
   const week = mayaDay.value.moonDate.week
@@ -67,7 +69,7 @@ const closeDetail = (): void => {
 
 const handleKeyboard = (event: KeyboardEvent): void => {
   const target = event.target as HTMLElement | null
-  if (target?.matches('input, textarea, select, [contenteditable="true"]')) return
+  if (target?.matches('input, textarea, select, button, a, [contenteditable="true"]')) return
 
   if (event.key === 'ArrowLeft') {
     event.preventDefault()
@@ -83,6 +85,7 @@ const handleKeyboard = (event: KeyboardEvent): void => {
 onMounted(() => window.addEventListener('keydown', handleKeyboard))
 onBeforeUnmount(() => window.removeEventListener('keydown', handleKeyboard))
 watch(selectedDate, closeDetail)
+watch(activeView, closeDetail)
 
 </script>
 
@@ -105,6 +108,8 @@ watch(selectedDate, closeDetail)
         <Download :size="20" :stroke-width="1.8" aria-hidden="true" />
       </button>
     </header>
+
+    <AppViewTabs v-model="activeView" />
 
     <nav class="date-nav" aria-label="選擇日期">
       <button
@@ -150,9 +155,16 @@ watch(selectedDate, closeDetail)
       </button>
     </nav>
 
-    <OracleCompass :day="mayaDay" @select="detailSelection = $event" />
+    <div
+      v-if="activeView === 'today'"
+      id="view-panel-today"
+      class="view-panel"
+      role="tabpanel"
+      aria-labelledby="view-tab-today"
+    >
+      <OracleCompass :day="mayaDay" @select="detailSelection = $event" />
 
-    <section class="kin-summary" aria-labelledby="kin-name">
+      <section class="kin-summary" aria-labelledby="kin-name">
       <div class="kin-summary__heading">
         <button
           class="kin-summary__index detail-trigger"
@@ -232,18 +244,18 @@ watch(selectedDate, closeDetail)
           </dd>
         </div>
       </dl>
-    </section>
+      </section>
 
-    <SynchronicCodes
-      :psi="mayaDay.psiKin"
-      :goddess-force="mayaDay.goddessForce"
-      :wave="mayaDay.waveSpell"
-      @select="detailSelection = $event"
-    />
+      <SynchronicCodes
+        :psi="mayaDay.psiKin"
+        :goddess-force="mayaDay.goddessForce"
+        :wave="mayaDay.waveSpell"
+        @select="detailSelection = $event"
+      />
 
-    <WaveSpellTrack :wave="mayaDay.waveSpell" @select="detailSelection = $event" />
+      <WaveSpellTrack :wave="mayaDay.waveSpell" @select="detailSelection = $event" />
 
-    <section class="data-section moon-section" aria-labelledby="moon-title">
+      <section class="data-section moon-section" aria-labelledby="moon-title">
       <div class="section-heading">
         <div>
           <p class="data-label">同步曆</p>
@@ -278,7 +290,60 @@ watch(selectedDate, closeDetail)
           </dd>
         </div>
       </dl>
-    </section>
+      </section>
+    </div>
+
+    <MoonMatrix
+      v-else-if="activeView === 'moon'"
+      id="view-panel-moon"
+      role="tabpanel"
+      aria-labelledby="view-tab-moon"
+      :day="mayaDay"
+      @select="detailSelection = $event"
+    />
+
+    <KinMatrix
+      v-else-if="activeView === 'kin260'"
+      id="view-panel-kin260"
+      role="tabpanel"
+      aria-labelledby="view-tab-kin260"
+      @select="detailSelection = $event"
+    />
+
+    <CastleOverview
+      v-else-if="activeView === 'castles'"
+      id="view-panel-castles"
+      role="tabpanel"
+      aria-labelledby="view-tab-castles"
+      @select="detailSelection = $event"
+    />
+
+    <BirthProfiles
+      v-else-if="activeView === 'profiles'"
+      id="view-panel-profiles"
+      role="tabpanel"
+      aria-labelledby="view-tab-profiles"
+      :selected-date="selectedDate"
+      @select="detailSelection = $event"
+    />
+
+    <GroupKin
+      v-else-if="activeView === 'group'"
+      id="view-panel-group"
+      role="tabpanel"
+      aria-labelledby="view-tab-group"
+      @select="detailSelection = $event"
+      @open-profiles="activeView = 'profiles'"
+    />
+
+    <YearCycle
+      v-else
+      id="view-panel-years52"
+      role="tabpanel"
+      aria-labelledby="view-tab-years52"
+      :selected-date="selectedDate"
+      @select="detailSelection = $event"
+    />
 
     <KinDetailDialog :selection="detailSelection" @close="closeDetail" />
   </main>

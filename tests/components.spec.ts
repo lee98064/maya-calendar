@@ -2,6 +2,9 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { describe, expect, it } from 'vitest'
 import KinDetailDialog from '~/components/KinDetailDialog.vue'
+import CastleOverview from '~/components/CastleOverview.vue'
+import KinMatrix from '~/components/KinMatrix.vue'
+import MoonMatrix from '~/components/MoonMatrix.vue'
 import OracleCompass from '~/components/OracleCompass.vue'
 import SynchronicCodes from '~/components/SynchronicCodes.vue'
 import WaveSpellTrack from '~/components/WaveSpellTrack.vue'
@@ -49,12 +52,54 @@ describe('calendar components', () => {
     expect(wrapper.get('[aria-current="step"]').text()).toContain('4')
     expect(wrapper.text()).toContain('藍鷹波符')
     expect(wrapper.text()).toContain('生命波符')
+    expect(wrapper.findAll('.wavespell-track__tone')).toHaveLength(13)
+    expect(wrapper.findAll('.wavespell-track__seal')).toHaveLength(13)
 
     await wrapper.findAll('.wavespell-track button')[3]!.trigger('click')
     const selection = wrapper.emitted('select')?.[0]?.[0] as KinDetailSelection
     expect(selection.kin.number).toBe(238)
     expect(selection.context.title).toBe('波符第 4 日')
     expect(selection.context.question).toBe('我應採取什麼形式？')
+  })
+
+  it('renders the selected Moon as a 4 by 7 glyph matrix', async () => {
+    const wrapper = mount(MoonMatrix, { props: { day: mayaDay } })
+
+    expect(wrapper.findAll('.moon-day')).toHaveLength(28)
+    expect(wrapper.findAll('.moon-day__glyphs img')).toHaveLength(56)
+    expect(wrapper.get('.moon-day.is-selected').attributes('aria-current')).toBe('date')
+
+    await wrapper.get('.moon-day.is-selected').trigger('click')
+    const selection = wrapper.emitted('select')?.[0]?.[0] as KinDetailSelection
+    expect(selection.kin.number).toBe(238)
+    expect(selection.context.title).toContain('第 10 日')
+  })
+
+  it('renders all 260 Kin as unique interactive matrix cells', async () => {
+    const wrapper = mount(KinMatrix)
+    const cells = wrapper.findAll('.kin-cell')
+
+    expect(cells).toHaveLength(260)
+    expect(new Set(cells.map(cell => cell.text())).size).toBe(260)
+
+    const kin238 = cells.find(cell => cell.attributes('aria-label')?.startsWith('Kin 238，'))
+    expect(kin238).toBeTruthy()
+    await kin238!.trigger('click')
+    const selection = wrapper.emitted('select')?.[0]?.[0] as KinDetailSelection
+    expect(selection.kin.number).toBe(238)
+    expect(selection.context.title).toBe('260 Kin 總覽')
+  })
+
+  it('renders one castle as four complete glyph waves', async () => {
+    const wrapper = mount(CastleOverview)
+
+    expect(wrapper.findAll('.castle-tab')).toHaveLength(5)
+    expect(wrapper.findAll('.castle-wave')).toHaveLength(4)
+    expect(wrapper.findAll('.glyph-kin-button')).toHaveLength(52)
+
+    await wrapper.findAll('.castle-tab')[4]!.trigger('click')
+    expect(wrapper.get('#castle-title').text()).toContain('綠色中央施法城堡')
+    expect(wrapper.findAll('.glyph-kin-button')[0]!.attributes('aria-label')).toContain('Kin 209')
   })
 
   it('renders PSI, Goddess Force and life wavespell as compact codes', async () => {

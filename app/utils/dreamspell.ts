@@ -65,6 +65,11 @@ const toKinSummary = (value: LibraryKin): KinSummary => {
 
 const normalizeKin = (value: number): number => ((value - 1) % 260 + 260) % 260 + 1
 
+export const getKinSummary = (kinNumber: number): KinSummary => {
+  if (!Number.isInteger(kinNumber)) throw new RangeError(`Invalid Kin number: ${kinNumber}`)
+  return toKinSummary(createKin(normalizeKin(kinNumber)))
+}
+
 const getPsiKin = (moonDate: MoonDate): KinSummary | null => {
   if (moonDate.moon === null || moonDate.day === null) return null
 
