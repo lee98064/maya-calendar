@@ -36,7 +36,6 @@ const positionClass = (position: OraclePosition): string[] => [
         <div class="oracle-card__glyph">
           <div class="oracle-card__seal">
             <img
-              v-if="role === 'destiny'"
               class="oracle-card__tone"
               :src="props.day.oracle[role].kin.tone.glyphPath"
               alt=""
