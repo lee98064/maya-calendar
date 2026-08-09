@@ -6,7 +6,7 @@ import {
   ChevronRight,
   Download,
 } from '@lucide/vue'
-import { PLASMA_NAMES, WEEK_NAMES } from '~/data/dreamspell'
+import { RADIAL_PLASMAS, WEEK_NAMES } from '~/data/dreamspell'
 import type {
   GalacticTone,
   KinDetailSelection,
@@ -25,9 +25,9 @@ const weekName = computed(() => {
   return week ? WEEK_NAMES[week - 1] : '—'
 })
 
-const plasmaName = computed(() => {
+const radialPlasma = computed(() => {
   const plasma = mayaDay.value.moonDate.plasma
-  return plasma ? PLASMA_NAMES[plasma - 1] : '—'
+  return plasma ? RADIAL_PLASMAS[plasma - 1] ?? null : null
 })
 
 const handleDateChange = (event: Event): void => {
@@ -275,7 +275,17 @@ watch(activeView, closeDetail)
         </div>
         <div>
           <dt>等離子</dt>
-          <dd>{{ plasmaName }}</dd>
+          <dd class="plasma-value">
+            <img
+              v-if="radialPlasma"
+              :src="radialPlasma.glyphPath"
+              alt=""
+              width="64"
+              height="64"
+              aria-hidden="true"
+            >
+            <span>{{ radialPlasma?.name ?? '—' }}</span>
+          </dd>
         </div>
         <div>
           <dt>年度 Kin</dt>

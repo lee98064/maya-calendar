@@ -67,6 +67,7 @@ describe('calendar components', () => {
 
     expect(wrapper.findAll('.moon-day')).toHaveLength(28)
     expect(wrapper.findAll('.moon-day__glyphs img')).toHaveLength(56)
+    expect(wrapper.findAll('.moon-matrix__weekday img')).toHaveLength(7)
     expect(wrapper.get('.moon-day.is-selected').attributes('aria-current')).toBe('date')
 
     await wrapper.get('.moon-day.is-selected').trigger('click')

@@ -36,7 +36,7 @@ export default defineNuxtConfig({
   },
   pwa: {
     registerType: 'autoUpdate',
-    includeAssets: ['favicon.svg', 'icons/*.png', 'glyphs/*.svg', 'tones/*.svg'],
+    includeAssets: ['favicon.svg', 'icons/*.png', 'glyphs/*.svg', 'tones/*.svg', 'plasmas/*.svg'],
     manifest: {
       name: 'Kin 日曆',
       short_name: 'Kin',

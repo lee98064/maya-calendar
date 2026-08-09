@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { GALACTIC_TONES, SOLAR_SEALS } from '~/data/dreamspell'
+import { GALACTIC_TONES, RADIAL_PLASMAS, SOLAR_SEALS } from '~/data/dreamspell'
 import {
   ORACLE_ROLE_DETAILS,
   SEAL_DETAILS,
@@ -73,6 +73,19 @@ describe('Dreamspell adapter', () => {
         details.relationship,
         details.reflection,
       ].every(Boolean)).toBe(true)
+    }
+  })
+
+  it('maps all seven radial plasmas to local SVG icons', () => {
+    expect(RADIAL_PLASMAS).toHaveLength(7)
+    expect(RADIAL_PLASMAS.map(plasma => plasma.name))
+      .toEqual(['Dali', 'Seli', 'Gamma', 'Kali', 'Alpha', 'Limi', 'Silio'])
+    expect(new Set(RADIAL_PLASMAS.map(plasma => plasma.number)).size).toBe(7)
+
+    for (const plasma of RADIAL_PLASMAS) {
+      const relativePath = plasma.glyphPath.replace(/^\.\//, '')
+      expect(readFileSync(resolve(process.cwd(), 'public', relativePath), 'utf8'))
+        .toContain('<svg')
     }
   })
 

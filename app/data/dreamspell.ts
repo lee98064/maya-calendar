@@ -1,4 +1,9 @@
-import type { GalacticTone, SealColor, SolarSeal } from '~/types/dreamspell'
+import type {
+  GalacticTone,
+  RadialPlasma,
+  SealColor,
+  SolarSeal,
+} from '~/types/dreamspell'
 import { getSealDetails, getToneDetails } from '~/data/interpretations'
 
 const assetPath = (path: string): string => `./${path.replace(/^\/+/, '')}`
@@ -115,7 +120,17 @@ export const ORACLE_LABELS = {
   hidden: '隱藏推動',
 } as const
 
-export const PLASMA_NAMES = ['Dali', 'Seli', 'Gamma', 'Kali', 'Alpha', 'Limi', 'Silio'] as const
+export const RADIAL_PLASMAS: readonly RadialPlasma[] = [
+  { number: 1, name: 'Dali', color: 'yellow', glyphPath: assetPath('plasmas/dali.svg') },
+  { number: 2, name: 'Seli', color: 'red', glyphPath: assetPath('plasmas/seli.svg') },
+  { number: 3, name: 'Gamma', color: 'white', glyphPath: assetPath('plasmas/gamma.svg') },
+  { number: 4, name: 'Kali', color: 'blue', glyphPath: assetPath('plasmas/kali.svg') },
+  { number: 5, name: 'Alpha', color: 'yellow', glyphPath: assetPath('plasmas/alpha.svg') },
+  { number: 6, name: 'Limi', color: 'red', glyphPath: assetPath('plasmas/limi.svg') },
+  { number: 7, name: 'Silio', color: 'white', glyphPath: assetPath('plasmas/silio.svg') },
+] as const
+
+export const PLASMA_NAMES = RADIAL_PLASMAS.map(plasma => plasma.name)
 
 export const WEEK_NAMES = ['紅週', '白週', '藍週', '黃週'] as const
 

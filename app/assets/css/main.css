@@ -745,6 +745,20 @@ dd {
   grid-template-columns: 1.25fr 0.8fr 0.8fr 1.55fr;
 }
 
+.plasma-value {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 8px;
+}
+
+.plasma-value img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
+
 .moon-section {
   padding-bottom: 8px;
 }
@@ -804,19 +818,34 @@ dd {
 }
 
 .moon-matrix__weekday {
-  display: flex;
+  display: grid;
   min-width: 0;
-  height: 34px;
+  height: 44px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 26px 10px;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  column-gap: 3px;
   color: var(--muted);
   font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
   font-size: 9px;
   text-transform: uppercase;
 }
 
+.moon-matrix__weekday img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.moon-matrix__weekday span {
+  justify-self: end;
+}
+
 .moon-matrix__weekday small {
+  justify-self: start;
   color: #9aa39e;
   font-size: 8px;
 }
@@ -1960,8 +1989,19 @@ dd {
   }
 
   .moon-matrix__weekday {
-    height: 30px;
+    height: 40px;
+    grid-template-columns: 1fr;
+    grid-template-rows: 25px 9px;
     font-size: 7px;
+  }
+
+  .moon-matrix__weekday img {
+    width: 23px;
+    height: 23px;
+  }
+
+  .moon-matrix__weekday span {
+    justify-self: center;
   }
 
   .moon-matrix__weekday small {

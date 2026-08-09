@@ -64,7 +64,13 @@ The correspondence tables use public Dreamspell terminology and were
 cross-checked against the calculation and graphics projects listed above.
 All Traditional Chinese overviews, prompts, gifts, shadow reminders, growth
 directions, and role explanations in `app/data/interpretations.ts` were
-written for this project. No Alma Maya code, artwork, or long-form text is
-included.
+written for this project. No Alma Maya code or long-form text is included.
 
 Terminology reference: https://lawoftime.org/
+
+## Alma Maya radial plasma graphics
+
+The seven radial plasma SVG graphics in `public/plasmas` are direct web
+conversions of the Alma Maya Android VectorDrawable resources for Dali, Seli,
+Gamma, Kali, Alpha, Limi, and Silio. They are included in this project with
+explicit permission from the Alma Maya app developer.

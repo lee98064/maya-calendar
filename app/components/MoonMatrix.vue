@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
-import { PLASMA_NAMES, WEEK_NAMES } from '~/data/dreamspell'
+import { PLASMA_NAMES, RADIAL_PLASMAS, WEEK_NAMES } from '~/data/dreamspell'
 import { getMoonMatrix } from '~/utils/tools'
 import type { KinDetailSelection, MayaDay } from '~/types/dreamspell'
 import type { MoonMatrixDay } from '~/types/tools'
@@ -75,13 +75,20 @@ const selectDay = (day: MoonMatrixDay): void => {
 
     <div class="moon-matrix" role="grid" aria-label="28 日月亮矩陣">
       <div
-        v-for="(plasma, index) in PLASMA_NAMES"
-        :key="plasma"
+        v-for="plasma in RADIAL_PLASMAS"
+        :key="plasma.number"
         class="moon-matrix__weekday"
         role="columnheader"
       >
-        <span>{{ plasma }}</span>
-        <small>{{ index + 1 }}</small>
+        <img
+          :src="plasma.glyphPath"
+          alt=""
+          width="64"
+          height="64"
+          aria-hidden="true"
+        >
+        <span>{{ plasma.name }}</span>
+        <small>{{ plasma.number }}</small>
       </div>
 
       <button

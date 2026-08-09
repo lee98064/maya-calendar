@@ -64,6 +64,13 @@ export interface GalacticTone {
   details: ToneDetails
 }
 
+export interface RadialPlasma {
+  number: number
+  name: string
+  color: SealColor
+  glyphPath: string
+}
+
 export interface KinSummary {
   number: number
   name: string
